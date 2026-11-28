@@ -85,7 +85,8 @@ $flat = static function ($v): string {
     $mat = $flat($item['DISPLAY_PROPERTIES']['MATERIAL']['DISPLAY_VALUE'] ?? '');
     $meta = $coll . ($coll !== '' && $mat !== '' ? ' · ' : '') . $mat;
     ?>
-    <li class="fk-product-card">
+    <li class="fk-product-card fk-wishlist-card">
+        <button type="button" class="fk-icon-btn fk-icon-btn--fav fk-wishlist-corner" data-lw-id="<?= (int)$item['ID'] ?>" aria-pressed="false" aria-label="В избранное" hidden data-lw-reveal disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.5 7.45 2.5c1.74 0 3.41.81 4.55 2.09C13.14 3.31 14.81 2.5 16.55 2.5 19.58 2.5 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.44L12 20.5z"/></svg></button>
         <a class="fk-product-card__media tone-light" href="<?= $url ?>" tabindex="-1" aria-hidden="true">
             <?php if ($pic) { ?><img src="<?= htmlspecialcharsbx($pic) ?>" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"><?php } ?>
         </a>

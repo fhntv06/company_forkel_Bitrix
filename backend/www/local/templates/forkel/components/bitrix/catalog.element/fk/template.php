@@ -177,6 +177,7 @@ $rows = array_merge($rows, $extra);
         <div class="fk-pdp__media tone-light">
             <img src="<?= $e($cur['img']) ?>" alt="<?= $e($name) ?>" style="width:100%;height:100%;object-fit:contain" data-pdp-img>
             <a class="fk-dl" href="<?= $e($cur['img']) ?>" download data-pdp-dl aria-label="Скачать фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+            <button type="button" class="fk-icon-btn fk-icon-btn--fav fk-wishlist-detail" data-lw-id="<?= (int)$arResult['ID'] ?>" aria-pressed="false" aria-label="В избранное" hidden data-lw-reveal disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.5 7.45 2.5c1.74 0 3.41.81 4.55 2.09C13.14 3.31 14.81 2.5 16.55 2.5 19.58 2.5 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.44L12 20.5z"/></svg></button>
         </div>
         <div class="fk-pdp__thumbs" data-pdp-thumbs role="group" aria-label="Фотографии товара"<?= count($cur['gallery']) > 1 ? '' : ' hidden' ?>>
             <button type="button" class="fk-pdp__arrow" data-thumbs-prev aria-label="Предыдущие фото" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>

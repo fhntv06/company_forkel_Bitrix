@@ -7,6 +7,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 use Bitrix\Main\Page\Asset;
 
 $asset = Asset::getInstance();
+$fkModuleWishlist = ($_SESSION['FK_WISHLIST_MODULE_TEST'] ?? in_array(
+    strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]),
+    ['localhost', '127.0.0.1'],
+    true
+))
+    && \Bitrix\Main\Loader::includeModule('ledcob.wishlist');
+if ($fkModuleWishlist) {
+    $APPLICATION->IncludeComponent('ledcob:wishlist.widget', '', ['MODE' => 'assets']);
+}
 $curPagePath = (string)$APPLICATION->GetCurPage(false);
 $isCustomShopTemplate = strpos($curPagePath, '/personal/cart/') === 0 || strpos($curPagePath, '/personal/order/make/') === 0;
 // Порядок как в прототипе V4; v4-skin.css всегда последний.
@@ -187,7 +196,7 @@ $fkWishlistCount = class_exists('\Forkel\Wishlist') ? \Forkel\Wishlist::count() 
             </a>
             <a class="fk-icon-btn fk-icon-btn--fav" href="/favorites/" aria-label="Избранное" data-wishlist-link>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.45-1.32C5.4 14.56 2 11.48 2 7.75 2 4.72 4.42 2.5 7.45 2.5c1.74 0 3.41.81 4.55 2.09C13.14 3.31 14.81 2.5 16.55 2.5 19.58 2.5 22 4.72 22 7.75c0 3.73-3.4 6.81-8.55 11.44L12 20.5z"/></svg>
-                <span class="fk-badge" data-wishlist-badge<?= $fkWishlistCount > 0 ? '' : ' hidden' ?>><?= $fkWishlistCount ?></span>
+                <span class="fk-badge" <?= $fkModuleWishlist ? "data-lw-count data-lw-hide-empty" : "data-wishlist-badge" ?><?= !$fkModuleWishlist && $fkWishlistCount > 0 ? '' : ' hidden' ?>><?= $fkModuleWishlist ? 0 : $fkWishlistCount ?></span>
                 <span class="fk-vh">Избранное</span>
             </a>
             <a class="fk-icon-btn fk-icon-btn--account" href="<?= \Bitrix\Main\Engine\CurrentUser::get()->getId() ? '/personal/' : '/auth/' ?>" data-account>

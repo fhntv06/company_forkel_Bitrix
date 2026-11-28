@@ -11,3 +11,26 @@
 .fk-fav-btn[aria-pressed="true"] svg { fill: var(--fk-bright); stroke: var(--fk-ink); }
 .fk-fav-btn:hover { background: var(--fk-bright); }
 .fk-fav-btn:focus-visible { outline: 3px solid var(--fk-ink); outline-offset: 2px; }
+
+button.fk-icon-btn--fav[data-lw-id][hidden] { display: none; }
+button.fk-icon-btn--fav[data-lw-id][aria-pressed="true"] svg { fill: currentColor; }
+
+.fk-wishlist-card { position: relative; }
+.fk-wishlist-card .fk-wishlist-corner,
+.fk-pdp__media .fk-wishlist-detail {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: var(--fk-canvas);
+    border: 1px solid var(--fk-edge);
+    border-radius: 50%;
+}
+.fk-wishlist-card .fk-wishlist-corner { top: 12px; right: 12px; }
+.fk-pdp__media .fk-wishlist-detail { right: 64px; bottom: 12px; }
+.fk-wishlist-card .fk-wishlist-corner[hidden],
+.fk-pdp__media .fk-wishlist-detail[hidden] { display: none; }
+button.fk-icon-btn--fav[aria-pressed="true"] svg { fill: currentColor; }
