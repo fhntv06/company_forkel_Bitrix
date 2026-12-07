@@ -1,14 +1,15 @@
 <?php
 /**
- * Уведомления об оплате (FR-008 / INT-006, DEC-013 / TASK-019).
+ * Уведомления об оплате Альфа-Банка (FR-008 / INT-006, DEC-013 / TASK-019, изоляция маршрутов TASK-020).
  *
  * 1. Callback Альфа-Банка (GET/POST: mdOrder, orderNumber, operation, status[, checksum]):
  *    - доступы банка не заданы -> 403;
  *    - задан ALFABANK_CALLBACK_SECRET и checksum не совпал (или отсутствует) -> 403;
  *    - далее обработчик forkelalfabank перепроверяет статус через getOrderStatusExtended.do и отмечает
  *      оплату только при orderStatus = 2 (списание прошло) и совпадении суммы.
- * 2. Песочница Beta (доступы банка не заданы и PAYMENT_SANDBOX=1): POST JSON {"order_id": N}
- *    с действующим sessid и только для своего заказа (или администратора). Во всех остальных случаях -> 403.
+ * 2. Песочница Beta Альфа-Банка (доступы ALFABANK_* не заданы и PAYMENT_SANDBOX=1): POST JSON {"order_id": N}
+ *    с действующим sessid, только для своего заказа и только для оплаты с обработчиком forkelalfabank.
+ *    Имитация оплаты ВТБ обслуживается отдельным маршрутом /local/ajax/vtb_demo_payment.php.
  * Журнал: local/logs/payment_webhook.log (без ключей и персональных данных).
  */
 define('NO_KEEP_STATISTIC', true);
@@ -71,7 +72,7 @@ if ((string)$request->get('mdOrder') !== '' && (string)$request->get('orderNumbe
     $respond(200, ['ok' => true]);
 }
 
-// --- 2. Песочница Beta ---
+// --- 2. Песочница Beta (только Альфа-Банк) ---
 if (!AlfaBank::isSandbox()) {
     AlfaBank::log('DENIED', 'Non-bank request outside sandbox mode');
     $respond(403, ['ok' => false, 'error' => 'Forbidden']);
@@ -108,11 +109,23 @@ if (!$isOwner) {
 }
 
 $target = null;
+$hasAlfaPayment = false;
 foreach ($order->getPaymentCollection() as $payment) {
-    if (!$payment->isPaid() && !$payment->isInner()) {
-        $target = $payment;
-        break;
+    if ($payment->isInner()) {
+        continue;
     }
+    $ps = $payment->getPaySystem();
+    if ($ps && (string)$ps->getField('ACTION_FILE') === AlfaBank::HANDLER) {
+        $hasAlfaPayment = true;
+        if (!$payment->isPaid()) {
+            $target = $payment;
+            break;
+        }
+    }
+}
+if (!$hasAlfaPayment) {
+    AlfaBank::log('SANDBOX_WRONG_PS', "Order #$orderId: does not use Alfa-Bank handler");
+    $respond(400, ['ok' => false, 'error' => 'Order does not use Alfa-Bank payment']);
 }
 if (!$target) {
     $respond(200, ['ok' => true, 'order_id' => $orderId, 'paid' => true]);

@@ -8,6 +8,7 @@ require_once __DIR__ . '/classes/RateLimiter.php';
 require_once __DIR__ . '/classes/MaxNotifier.php';
 require_once __DIR__ . '/classes/Wishlist.php';
 require_once __DIR__ . '/classes/AlfaBank.php';
+require_once __DIR__ . '/classes/VtbAcquiring.php';
 require_once __DIR__ . '/forkel_helpers.php';
 
 use Bitrix\Main\Event;
@@ -34,3 +35,7 @@ $eventManager->addEventHandler('main', 'OnAfterUserLogin', static function (&$ar
         \Forkel\Wishlist::syncOnLogin($uid);
     }
 });
+
+// Эквайринг ВТБ (TASK-020): проверка готовности реквизитов перед вызовом vtbpayments и сверка суммы/валюты/дублей
+$eventManager->addEventHandler('sale', 'onSalePsBeforeInitiatePay', [\Forkel\VtbAcquiring::class, 'guardBeforeInitiatePay']);
+$eventManager->addEventHandler('sale', 'OnBeforeSalePaymentEntitySaved', [\Forkel\VtbAcquiring::class, 'guardPaymentBeforeSave']);
